@@ -1,12 +1,12 @@
 {
     "name": "@cdmx/wappler_ac_s3_upload",
-    "version": "0.6.7",
+    "version": "0.6.8",
     "type": "module",
     "description": "App Connect module for S3 Upload.",
     "license": "MIT",
     "author": {
-        "name": "cdmx1",
-        "url": "https://github.com/cdmx1"
+        "name": "cdmx-in",
+        "url": "https://github.com/cdmx-in"
     },
     "keywords": [
         "wappler-extension",

@@ -1001,10 +1001,15 @@ dmx.Actions({
             });
             this.dispatchEvent("error")
             if (t.status === 400) {
-                jsonResponse = JSON.parse(t.responseText);
-                valElement.innerText = jsonResponse.data.file;
-                valElement.style.color = "red";
-                valElement.style.display = "block";
+                var jsonResponse = JSON.parse(t.responseText);
+                var valElement = document.getElementById(`${this.props.id}-val-msg`);
+                if (valElement) {
+                    valElement.innerText = jsonResponse.data.file;
+                    valElement.style.color = "red";
+                    valElement.style.display = "block";
+                } else {
+                    console.warn("Validation message element not found");
+                }
             }
             this.dispatchEvent("done")
             return
