@@ -1857,7 +1857,7 @@ dmx.Actions({
                                 },
                                 lastError: {
                                     status: 0,
-                                    message: validationMessages.join('\n\n'),
+                                    message: "",
                                     response: null
                                 }
                             });
@@ -2019,7 +2019,7 @@ dmx.Actions({
                                 },
                                 lastError: {
                                     status: 0,
-                                    message: validationMessages.join('\n\n'),
+                                    message: "",
                                     response: null
                                 }
                             });
