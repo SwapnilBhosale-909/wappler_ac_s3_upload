@@ -1251,6 +1251,12 @@ dmx.Actions({
                     // Assign the new FileList back to this.files
                     this.files = dataTransfer.files;
 
+                    const readable = await this._readableFiles(Array.from(this.files));
+                    if (readable.length < this.files.length) {
+                        this.files = readable;
+                        this._showError("Some files were changed or deleted after you added them. Please add them again.");
+                    }
+
                     this._filesData = await Promise.all(
                         Array.from(this.files).map(async (file) => {
                             const dataUrl = await new Promise(resolve => {
@@ -1344,6 +1350,13 @@ dmx.Actions({
             // console.log("Requesting update for property:", t, b);
         },
 
+        // A file edited or deleted after it was picked can no longer be read
+        _readableFiles: async function (files) {
+            const ok = await Promise.all(files.map(file =>
+                (file.size ? file.slice(0, 1) : file).arrayBuffer().then(() => true, () => false)));
+            return files.filter((_, i) => ok[i]);
+        },
+
         _updateFilesList() {
 
             try {
@@ -1387,12 +1400,12 @@ dmx.Actions({
                 this.input = null
         },
 
-        validate: function (files, context) {
+        validate: function (files, context, notices = []) {
             // This function validates multiple files and returns true or false
 
             return new Promise((resolve, reject) => {
                 const valElement = document.getElementById(`${context.props.id}-val-msg`);
-                let validationMessages = [];
+                let validationMessages = [...notices];
                 const fileSizeLimit = context.props.file_size_limit;
                 const totalSizeLimit = context.props.total_size_limit; // Get total size limit
                 const totalFilesLimit = context.props.total_files_limit; // Get total files limit
@@ -2068,7 +2081,13 @@ dmx.Actions({
                 }
             });
 
-            const isValid = await this.validate(fileList, this);
+            const readable = await this._readableFiles(fileList);
+            // No message when a newer copy with the same name takes the old one's place
+            const notices = fileList
+                .filter(file => !readable.includes(file) && !readable.some(other => other.name === file.name))
+                .map(file => `File ${file.name} was changed or deleted after you added it. Please add it again.`);
+
+            const isValid = await this.validate(readable, this, notices);
 
 
             if (!isValid) {
