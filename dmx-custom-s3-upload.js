@@ -1758,8 +1758,9 @@ dmx.Actions({
                         validFiles.push(file);
                     }
 
-                    // If no valid files after initial checks, return false
-                    if (validFiles.length === 0 || validationMessages.length > 0) {
+                    // Rejected files are left out. If no valid file remains, nothing is attached,
+                    // so show the messages but do not set lastError, which would block the form.
+                    if (validFiles.length === 0) {
                         context.set({
                             data: null,
                             state: {
@@ -1775,14 +1776,11 @@ dmx.Actions({
                             },
                             lastError: {
                                 status: 0,
-                                message: validationMessages.join('\n\n'),
+                                message: "",
                                 response: null
                             }
                         });
 
-                        if (validFiles.length > 0) {
-                            context.files = validFiles;
-                        }
                         // Update validation messages
                         updateValidationMessage(validationMessages);
                         return resolve(false);
@@ -1842,8 +1840,8 @@ dmx.Actions({
                             i++; // Move to next file only if valid or non-CSV
                         }
 
-                        // If no valid files after initial checks, return false
-                        if (validFiles.length === 0 || validationMessages.length > 0) {
+                        // Rejected files are left out. Fail only if no valid file remains.
+                        if (validFiles.length === 0) {
                             context.set({
                                 data: null,
                                 state: {
@@ -1864,15 +1862,14 @@ dmx.Actions({
                                 }
                             });
 
-                            if (validFiles.length > 0) {
-                                context.files = validFiles;
-                            }
                             // Update validation messages
                             updateValidationMessage(validationMessages);
                             return resolve(false);
                         }
 
-                        updateValidationMessage([]);
+                        context.files = validFiles;
+                        // Keep the messages for rejected files visible
+                        updateValidationMessage(validationMessages);
                         return resolve(true);
                     }
 
@@ -2005,8 +2002,8 @@ dmx.Actions({
 
                         }
 
-                        // If no valid files after initial checks, return false
-                        if (xhrValidFiles.length === 0 || validationMessages.length > 0) {
+                        // Rejected files are left out. Fail only if no valid file remains.
+                        if (xhrValidFiles.length === 0) {
                             context.set({
                                 data: null,
                                 state: {
@@ -2035,7 +2032,8 @@ dmx.Actions({
                             return resolve(false);
                         }
 
-                        updateValidationMessage([]);
+                        // Keep the messages for rejected files visible
+                        updateValidationMessage(validationMessages);
                         resolve(true);
                     };
 
@@ -2198,7 +2196,11 @@ dmx.Actions({
         },
 
         changeHandler(t) {
-            this.updateFiles(t.target.files);
+            const files = Array.from(t.target.files);
+            // The component keeps its own file list. Clear the input so that the form
+            // validator does not block submit because of a rejected file.
+            this.input.value = "";
+            this.updateFiles(files);
         },
 
         _uploadFiles() {
